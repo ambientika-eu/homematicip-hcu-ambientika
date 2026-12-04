@@ -1,0 +1,197 @@
+'use strict';
+
+/**
+ * Texts the plugin shows in HCUweb and in the Homematic IP app.
+ * German is the default, English the fallback for every other language.
+ */
+
+const TEXTS = {
+  de: {
+    groupAccount: 'Ambientika-Konto',
+    groupAccountInfo: 'Dieselbe E-Mail-Adresse und dasselbe Passwort wie in der Ambientika App.',
+    email: 'E-Mail-Adresse',
+    emailInfo: 'Anmeldung der Ambientika App',
+    password: 'Passwort',
+    passwordInfo: 'Leer lassen, um das gespeicherte Passwort zu behalten.',
+    language: 'Sprache der Gerätenamen',
+    languageInfo: 'Gilt für Geräte, die neu angelernt werden. Namen lassen sich in der Homematic IP App jederzeit ändern.',
+    status: 'Status',
+    help: 'Anleitung',
+    helpInfo: 'Anleitung und Fragen auf GitHub',
+    stateNoConfig: 'Noch nicht eingerichtet: bitte E-Mail-Adresse und Passwort der Ambientika App eingeben.',
+    stateConnecting: 'Verbindung zur Ambientika-Cloud wird aufgebaut …',
+    stateSignedIn: (n) => `Angemeldet, ${n} Ambientika-${n === 1 ? 'Gerät' : 'Geräte'} im Konto.`,
+    stateRejected: 'Die Ambientika-Cloud hat E-Mail-Adresse und Passwort nicht angenommen.',
+    stateOffline: 'Die Ambientika-Cloud ist gerade nicht erreichbar, das Plugin versucht es weiter.',
+    checking: 'Anmeldung bei der Ambientika-Cloud wird geprüft …',
+    applied: (n) => `Angemeldet. ${n} Ambientika-${n === 1 ? 'Gerät' : 'Geräte'} gefunden. Neue Geräte erscheinen im Posteingang der Homematic IP App.`,
+    appliedOffline: 'Gespeichert. Die Ambientika-Cloud ist gerade nicht erreichbar, das Plugin versucht es weiter.',
+    rejected: 'Die Ambientika-Cloud hat E-Mail-Adresse und Passwort nicht angenommen. Bitte die Zugangsdaten der Ambientika App verwenden.',
+    missing: 'Bitte E-Mail-Adresse und Passwort eingeben.',
+    badEmail: 'Die E-Mail-Adresse ist nicht gültig.',
+    loginTitle: 'Ambientika: Anmeldung abgelehnt',
+    loginMessage: 'Die Ambientika-Cloud nimmt E-Mail-Adresse und Passwort nicht mehr an. Wurde das Passwort der Ambientika App geändert? Bitte in HCUweb unter Plugins › Ambientika neu eingeben.',
+    ventilation: (name) => `${name} Lüftung`,
+    climate: (name) => `${name} Raumklima`,
+    modes: {
+      smart: 'Smart',
+      auto: 'Auto',
+      manual_heat_recovery: 'Manuell',
+      night: 'Nacht',
+      away_home: 'Abwesend',
+      surveillance: 'Überwachung',
+      timed_expulsion: 'Abluft 20 min',
+      expulsion: 'Abluft',
+      intake: 'Zuluft',
+      master_slave_flow: 'Durchfluss Master-Slave',
+      slave_master_flow: 'Durchfluss Slave-Master',
+    },
+    fans: { low: 'Stufe 1', medium: 'Stufe 2', high: 'Stufe 3' },
+    groupSwitches: 'Schalter in der Homematic IP App',
+    groupSwitchesInfo: 'Homematic IP kennt keinen Gerätetyp für Lüfter. Deshalb gibt es je Master für jede gewählte Betriebsart und Lüfterstufe einen eigenen Schalter: Ein stellt sie ein, Aus kehrt zum Normalbetrieb zurück (zuletzt Smart, Auto oder Manuell). Neu gewählte Schalter erscheinen im Posteingang der Homematic IP App; abgewählte bitte dort löschen.',
+    modeSwitch: (label) => `Schalter „${label}“`,
+    modeSwitchInfo: (appName) => `Betriebsart „${appName}“ der Ambientika App`,
+    fanSwitch: 'Schalter „Stufe 1“, „Stufe 2“, „Stufe 3“',
+    fanSwitchInfo: 'Feste Lüfterstufe. Aus: das Gerät wählt die Stufe wieder selbst (Smart bzw. Auto).',
+    filterOption: 'Hinweis „Filter reinigen“ in der App',
+    filterOptionInfo: 'Meldet ein Master, dass die Filter zu reinigen sind, erscheint eine Meldung in der Homematic IP App. „Ja“ setzt die Filteranzeige des Geräts zurück.',
+    filterTitle: (name) => `${name}: Filter reinigen`,
+    filterMessage: 'Das Lüftungsgerät meldet, dass die Filter gereinigt werden sollten. Sind die Filter gereinigt? „Ja“ setzt die Filteranzeige des Geräts zurück.',
+    appModes: {
+      smart: 'Smart', auto: 'Auto', manual_heat_recovery: 'Manuell mit Wärmerückgewinnung', night: 'Nacht', away_home: 'Abwesend', surveillance: 'Überwachung',
+      timed_expulsion: 'Zeitgesteuerte Abluft', expulsion: 'Abluft', intake: 'Zuluft', master_slave_flow: 'Durchfluss Master zu Slave', slave_master_flow: 'Durchfluss Slave zu Master',
+    },
+  },
+  en: {
+    groupAccount: 'Ambientika account',
+    groupAccountInfo: 'The same e-mail address and password as in the Ambientika app.',
+    email: 'E-mail address',
+    emailInfo: 'Login of the Ambientika app',
+    password: 'Password',
+    passwordInfo: 'Leave empty to keep the stored password.',
+    language: 'Language of the device names',
+    languageInfo: 'Applies to devices added from now on. Names can be changed in the Homematic IP app at any time.',
+    status: 'Status',
+    help: 'Instructions',
+    helpInfo: 'Instructions and questions on GitHub',
+    stateNoConfig: 'Not set up yet: please enter the e-mail address and password of the Ambientika app.',
+    stateConnecting: 'Connecting to the Ambientika cloud …',
+    stateSignedIn: (n) => `Signed in, ${n} Ambientika unit${n === 1 ? '' : 's'} in the account.`,
+    stateRejected: 'The Ambientika cloud did not accept the e-mail address and password.',
+    stateOffline: 'The Ambientika cloud cannot be reached at the moment, the plugin keeps trying.',
+    checking: 'Checking the login with the Ambientika cloud …',
+    applied: (n) => `Signed in. ${n} Ambientika unit${n === 1 ? '' : 's'} found. New devices appear in the inbox of the Homematic IP app.`,
+    appliedOffline: 'Saved. The Ambientika cloud cannot be reached at the moment, the plugin keeps trying.',
+    rejected: 'The Ambientika cloud did not accept the e-mail address and password. Please use the login of the Ambientika app.',
+    missing: 'Please enter the e-mail address and password.',
+    badEmail: 'The e-mail address is not valid.',
+    loginTitle: 'Ambientika: login refused',
+    loginMessage: 'The Ambientika cloud no longer accepts the e-mail address and password. Was the password of the Ambientika app changed? Please enter it again in HCUweb under Plugins › Ambientika.',
+    ventilation: (name) => `${name} ventilation`,
+    climate: (name) => `${name} room climate`,
+    modes: {
+      smart: 'Smart',
+      auto: 'Auto',
+      manual_heat_recovery: 'Manual',
+      night: 'Night',
+      away_home: 'Away',
+      surveillance: 'Surveillance',
+      timed_expulsion: 'Extraction 20 min',
+      expulsion: 'Extraction',
+      intake: 'Intake',
+      master_slave_flow: 'Flow Master-Slave',
+      slave_master_flow: 'Flow Slave-Master',
+    },
+    fans: { low: 'Speed 1', medium: 'Speed 2', high: 'Speed 3' },
+    groupSwitches: 'Switches in the Homematic IP app',
+    groupSwitchesInfo: 'Homematic IP has no device type for fans. So every Master gets a switch of its own for each operating mode and fan speed chosen here: on sets it, off goes back to normal operation (the last of Smart, Auto or Manual). Newly chosen switches appear in the inbox of the Homematic IP app; please delete there the ones no longer chosen.',
+    modeSwitch: (label) => `Switch "${label}"`,
+    modeSwitchInfo: (appName) => `Operating mode "${appName}" of the Ambientika app`,
+    fanSwitch: 'Switches "Speed 1", "Speed 2", "Speed 3"',
+    fanSwitchInfo: 'Fixed fan speed. Off: the unit chooses its speed itself again (Smart or Auto).',
+    filterOption: 'Note "Clean the filters" in the app',
+    filterOptionInfo: 'When a Master reports that its filters need cleaning, a message appears in the Homematic IP app. "Yes" resets the filter indicator of the unit.',
+    filterTitle: (name) => `${name}: clean the filters`,
+    filterMessage: 'The ventilation unit reports that its filters should be cleaned. Have the filters been cleaned? "Yes" resets the filter indicator of the unit.',
+    appModes: {
+      smart: 'Smart', auto: 'Auto', manual_heat_recovery: 'Manual heat recovery', night: 'Night', away_home: 'Away', surveillance: 'Surveillance',
+      timed_expulsion: 'Timed extraction', expulsion: 'Extraction', intake: 'Intake', master_slave_flow: 'Flow Master to Slave', slave_master_flow: 'Flow Slave to Master',
+    },
+  },
+  it: {
+    groupAccount: 'Account Ambientika',
+    groupAccountInfo: "Lo stesso indirizzo e-mail e la stessa password dell'app Ambientika.",
+    email: 'Indirizzo e-mail',
+    emailInfo: "Accesso dell'app Ambientika",
+    password: 'Password',
+    passwordInfo: 'Lasciare vuoto per mantenere la password salvata.',
+    language: 'Lingua dei nomi dei dispositivi',
+    languageInfo: "Vale per i dispositivi aggiunti d'ora in poi. I nomi si possono cambiare in qualsiasi momento nell'app Homematic IP.",
+    status: 'Stato',
+    help: 'Istruzioni',
+    helpInfo: 'Istruzioni e domande su GitHub',
+    stateNoConfig: "Non ancora configurato: inserire indirizzo e-mail e password dell'app Ambientika.",
+    stateConnecting: 'Connessione al cloud Ambientika in corso …',
+    stateSignedIn: (n) => `Accesso eseguito, ${n} ${n === 1 ? 'dispositivo' : 'dispositivi'} Ambientika nell'account.`,
+    stateRejected: 'Il cloud Ambientika non ha accettato indirizzo e-mail e password.',
+    stateOffline: 'Il cloud Ambientika al momento non è raggiungibile, il plugin riprova.',
+    checking: "Verifica dell'accesso al cloud Ambientika …",
+    applied: (n) => `Accesso eseguito. ${n} ${n === 1 ? 'dispositivo trovato' : 'dispositivi trovati'}. I nuovi dispositivi compaiono nella posta in arrivo dell'app Homematic IP.`,
+    appliedOffline: 'Salvato. Il cloud Ambientika al momento non è raggiungibile, il plugin riprova.',
+    rejected: "Il cloud Ambientika non ha accettato indirizzo e-mail e password. Usare i dati di accesso dell'app Ambientika.",
+    missing: 'Inserire indirizzo e-mail e password.',
+    badEmail: "L'indirizzo e-mail non è valido.",
+    loginTitle: 'Ambientika: accesso rifiutato',
+    loginMessage: "Il cloud Ambientika non accetta più indirizzo e-mail e password. La password dell'app Ambientika è stata cambiata? Inserirla di nuovo in HCUweb sotto Plugin › Ambientika.",
+    ventilation: (name) => `${name} ventilazione`,
+    climate: (name) => `${name} clima ambiente`,
+    modes: {
+      smart: 'Smart',
+      auto: 'Auto',
+      manual_heat_recovery: 'Manuale',
+      night: 'Notte',
+      away_home: 'Assente',
+      surveillance: 'Sorveglianza',
+      timed_expulsion: 'Estrazione 20 min',
+      expulsion: 'Estrazione',
+      intake: 'Immissione',
+      master_slave_flow: 'Flusso Master-Slave',
+      slave_master_flow: 'Flusso Slave-Master',
+    },
+    fans: { low: 'Velocità 1', medium: 'Velocità 2', high: 'Velocità 3' },
+    groupSwitches: "Interruttori nell'app Homematic IP",
+    groupSwitchesInfo: "Homematic IP non ha un tipo di dispositivo per i ventilatori. Per questo ogni Master riceve un interruttore per ogni modalità e velocità scelta qui: acceso la imposta, spento torna al funzionamento normale (l'ultima tra Smart, Auto o Manuale). I nuovi interruttori compaiono nella posta in arrivo dell'app Homematic IP; quelli non più scelti vanno eliminati lì.",
+    modeSwitch: (label) => `Interruttore «${label}»`,
+    modeSwitchInfo: (appName) => `Modalità «${appName}» dell'app Ambientika`,
+    fanSwitch: 'Interruttori «Velocità 1», «Velocità 2», «Velocità 3»',
+    fanSwitchInfo: "Velocità fissa. Spento: l'unità sceglie di nuovo da sola la velocità (Smart o Auto).",
+    filterOption: "Avviso «Pulire i filtri» nell'app",
+    filterOptionInfo: "Quando un Master segnala che i filtri vanno puliti, compare un messaggio nell'app Homematic IP. «Sì» azzera l'indicatore dei filtri dell'unità.",
+    filterTitle: (name) => `${name}: pulire i filtri`,
+    filterMessage: "L'unità di ventilazione segnala che i filtri vanno puliti. I filtri sono stati puliti? «Sì» azzera l'indicatore dei filtri dell'unità.",
+    appModes: {
+      smart: 'Smart', auto: 'Auto', manual_heat_recovery: 'Manuale con recupero di calore', night: 'Notte', away_home: 'Assente', surveillance: 'Sorveglianza',
+      timed_expulsion: 'Estrazione temporizzata', expulsion: 'Estrazione', intake: 'Immissione', master_slave_flow: 'Flusso da Master a Slave', slave_master_flow: 'Flusso da Slave a Master',
+    },
+  },
+};
+
+const LANGUAGES = { de: 'Deutsch', en: 'English', it: 'Italiano' };
+
+/** The texts of a language; English for every language without own texts. */
+function textsFor(lang) {
+  const key = typeof lang === 'string' ? lang.trim().slice(0, 2).toLowerCase() : '';
+  return TEXTS[key] || TEXTS.en;
+}
+
+/**
+ * One text in every language, for fields the app shows in the user's language.
+ * Texts that are functions are called with the arguments.
+ */
+function allLanguages(key, ...args) {
+  const out = {};
+  for (const [lang, t] of Object.entries(TEXTS)) out[lang] = typeof t[key] === 'function' ? t[key](...args) : t[key];
+  return out;
+}
+
+module.exports = { TEXTS, LANGUAGES, textsFor, allLanguages };

@@ -1,0 +1,91 @@
+# Ambientika für Homematic IP (HCU1)
+
+Plugin für die Homematic IP Home Control Unit (HmIP-HCU1). Es bringt die Lüftungsgeräte **Ambientika SMART** und **OFFICE** direkt in die Homematic IP App, ohne zusätzlichen Rechner und ohne Home Assistant.
+
+*English below.*
+
+> **Stand:** Version 1.1.0 ist die erste öffentliche Version. Sie ist gegen eine Nachbildung der HCU nach der Connect-API-Dokumentation von eQ-3 geprüft. Erfahrungen mit echten Anlagen bitte als [Issue](https://github.com/ambientika-eu/homematicip-hcu-ambientika/issues) oder an info@ambientika.eu melden.
+
+## Was in der Homematic IP App erscheint
+
+Homematic IP kennt keinen Gerätetyp für Lüfter. Deshalb ist alles, was sich am Gerät einstellen lässt, ein eigener Schalter. Die Schalter eines Geräts verhalten sich wie Radiotasten: Schaltet man einen ein, gehen die anderen aus.
+
+| Gerät | Typ in Homematic IP | Funktion |
+| --- | --- | --- |
+| **‹Name› Lüftung** | Schalter | Ein: das Gerät läuft wieder in seiner letzten Betriebsart (sonst Smart). Aus: Betriebsart Aus. |
+| **‹Name› Lüftung Nacht**, **… Abwesend**, **… Abluft 20 min**, **… Smart** | Schalter | Ein: stellt diese Betriebsart ein. Aus: zurück zum Normalbetrieb (zuletzt Smart, Auto oder Manuell). |
+| **‹Name› Lüftung Stufe 1 / 2 / 3** | Schalter | Ein: feste Lüfterstufe (Manuell mit Wärmerückgewinnung). Aus: das Gerät wählt die Stufe wieder selbst. |
+| **‹Name› Raumklima** (jedes Gerät) | Klimasensor | Raumtemperatur und Luftfeuchte |
+
+Jeder Schalter nimmt eine Einschaltdauer an: nach Ablauf geht er wieder aus. Welche Betriebsarten einen Schalter bekommen, wählt man in HCUweb beim Plugin. Zur Wahl stehen alle elf: Smart, Auto, Manuell, Nacht, Abwesend, Überwachung, Abluft 20 min, Abluft, Zuluft und die beiden Durchfluss-Richtungen.
+
+Beispiele für Automationen in der Homematic IP App:
+
+- Fenster geöffnet (Fensterkontakt) → „Lüftung“ aus, Fenster geschlossen → ein
+- Abwesenheit → „Lüftung Abwesend“ ein, Rückkehr → aus
+- 22 Uhr → „Lüftung Nacht“ ein, 7 Uhr → aus
+- Taster im Bad → „Lüftung Abluft 20 min“ ein
+- Kochen → „Lüftung Stufe 3“ ein für 30 Minuten
+
+**Filter:** Meldet ein Master, dass die Filter zu reinigen sind, erscheint eine Meldung in der Homematic IP App. „Ja“ setzt die Filteranzeige des Geräts zurück.
+
+Slave-Geräte laufen mit dem Master ihrer Zone und werden mit ihm eingestellt; sie erscheinen deshalb nur als Klimasensor. Temperatur und Feuchte sind Mittelwerte über 30 Minuten: Das Gerät wechselt etwa jede Minute die Luftrichtung, sein Sensor misst abwechselnd Raumluft und Außenluft.
+
+**Nicht in Homematic IP:** Feuchteschwelle, Lichtsensor und Luftqualität. Dafür gibt es in der Connect API keinen passenden Typ; sie bleiben in der Ambientika App.
+
+## Voraussetzungen
+
+- Homematic IP Home Control Unit (HmIP-HCU1) mit Firmware 1.4.7 oder neuer
+- Ambientika SMART oder OFFICE, eingerichtet in der Ambientika App
+- Internetverbindung der HCU (das Plugin spricht wie die Ambientika App mit der Ambientika-Cloud)
+- **Entwicklermodus der HCU:** Eigene Plugins lassen sich laut eQ-3 nur im Entwicklermodus installieren. Laut Dokumentation der Connect API lässt sich der Entwicklermodus nicht mehr abschalten, sobald ein Connect-API-Client angelegt wurde.
+
+## Installation
+
+1. Die Datei `homematicip-hcu-ambientika-x.y.z.tar.gz` unter [Releases](https://github.com/ambientika-eu/homematicip-hcu-ambientika/releases) herunterladen.
+2. HCUweb im Browser öffnen: `https://hcu1-XXXX.local` (XXXX = die letzten vier Stellen der SGTIN auf der Unterseite der HCU).
+3. Auf der Seite **Entwicklermodus** den Entwicklermodus aktivieren.
+4. Auf der Seite **Plugins** das Plugin aus der Datei installieren.
+5. Das Plugin **Ambientika** öffnen, E-Mail-Adresse und Passwort der Ambientika App eingeben und speichern. Das Plugin prüft die Anmeldung sofort.
+6. Die Geräte erscheinen im **Posteingang** der Homematic IP App. Dort Räumen zuordnen und bei Bedarf umbenennen.
+
+Wird das Passwort der Ambientika App später geändert, zeigt die Homematic IP App eine Meldung; dann in HCUweb das neue Passwort eingeben.
+
+## Datenschutz
+
+E-Mail-Adresse und Passwort bleiben auf der HCU (Ordner `/data` des Plugins, nur für das Plugin lesbar) und gehen nur an die Ambientika-Cloud, wie bei der Ambientika App.
+
+---
+
+## English
+
+Plugin for the Homematic IP Home Control Unit (HmIP-HCU1). It brings the **Ambientika SMART** and **OFFICE** ventilation units into the Homematic IP app, without an extra computer.
+
+Homematic IP has no device type for fans, so everything a unit can be set to is a switch of its own, and the switches of a unit follow each other like radio buttons. Per Master the app shows **‹name› ventilation** (on = last operating mode, off = Off), one switch per operating mode chosen in HCUweb (**… Night**, **… Away**, **… Extraction 20 min**, **… Smart** by default; on sets the mode, off goes back to normal operation) and **… Speed 1 / 2 / 3** (fixed fan speed; off lets the unit choose again). Every unit gets **‹name› room climate** (temperature and humidity, 30-minute means). Every switch takes an on time. When a Master reports that its filters need cleaning, a message appears in the Homematic IP app; "Yes" resets the filter indicator. Humidity threshold, light sensor and air quality stay in the Ambientika app.
+
+Requirements: HCU1 with firmware 1.4.7 or later, units set up in the Ambientika app, internet access, and the **developer mode** of the HCU (needed by eQ-3 for plugins installed from a file; according to the Connect API documentation it cannot be switched off once a Connect API client exists).
+
+Status: 1.1.0 is the first public version. It is tested against a stand-in of the HCU built after eQ-3's Connect API documentation; please report experience with real installations as an issue or to info@ambientika.eu.
+
+Installation: download the `.tar.gz` from Releases, open HCUweb (`https://hcu1-XXXX.local`), activate the developer mode, install the plugin from the file on the Plugins page, open it and enter the e-mail address and password of the Ambientika app. The devices appear in the inbox of the Homematic IP app.
+
+## Development
+
+```
+npm install
+npm test                 # unit tests and the whole chain against stand-ins of the HCU and the cloud
+node test/smoke-image.js # the files of a built image as a separate process
+npm run package          # dist/homematicip-hcu-ambientika-<version>.tar.gz (ARM64, docker buildx)
+```
+
+Run against a real HCU from a computer (developer mode, Connect API WebSocket exposed, client token created as described in the Connect API documentation):
+
+```
+HCU_URL=wss://hcu1-XXXX.local:9001 HCU_TOKEN=<token> DATA_DIR=./data node index.js
+```
+
+The cloud client and the status logic (`lib/`) are the same as in the Homey app and the Matterbridge plugin of Südwind.
+
+Built on the [Homematic IP Connect API](https://github.com/homematicip/connect-api) 1.0.1. Not an official plugin of eQ-3. Homematic IP is a trademark of eQ-3 AG.
+
+© Südwind GmbH – [ambientika.eu](https://www.ambientika.eu) – MIT License

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/dockerfile.js --check
+
+  # A version of package.json that has no release yet is built and released:
+  # the plugin image for HCUweb (ARM64, .tar.gz) and the list of software in it.
+  release:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Is there a release of this version?
+        id: version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          if gh release view "v${VERSION}" > /dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Build the plugin image for HCUweb (ARM64)
+        if: steps.version.outputs.new == 'true'
+        run: sh scripts/build-image.sh
+      - name: Smoke test of the files in the image
+        if: steps.version.outputs.new == 'true'
+        run: |
+          cid="$(docker create --platform linux/arm64 "homematicip-hcu-ambientika:${{ steps.version.outputs.version }}")"
+          docker cp "${cid}:/app" ./image-app
+          docker rm "${cid}"
+          npm ci
+          node test/smoke-image.js ./image-app
+      - name: Release
+        if: steps.version.outputs.new == 'true'
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          awk -v v="## ${VERSION}" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          gh release create "v${VERSION}" "dist/homematicip-hcu-ambientika-${VERSION}.tar.gz" dist/SBOM.txt \
+            --target "${GITHUB_SHA}" --title "${VERSION}" --notes-file notes.md --prerelease
