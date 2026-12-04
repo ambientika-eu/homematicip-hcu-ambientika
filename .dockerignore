@@ -1,0 +1,8 @@
+*
+!package.json
+!package-lock.json
+!index.js
+!metadata.json
+!lib/
+!src/
+!node_modules/
