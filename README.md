@@ -51,6 +51,14 @@ Slave-Geräte laufen mit dem Master ihrer Zone und werden mit ihm eingestellt; s
 
 Wird das Passwort der Ambientika App später geändert, zeigt die Homematic IP App eine Meldung; dann in HCUweb das neue Passwort eingeben.
 
+## Grundriss mit Luftströmung
+
+[![Ambientika Web-App: die Luftströmung im eigenen Grundriss](https://app.ambientika.it/static/mk/webapp-hero-de-v195.jpg)](https://app.ambientika.it/demo?lang=de)
+
+Die Homematic IP App schaltet die Geräte. Wie die Luft durch die Räume strömt, zeigt die kostenlose [Ambientika Web-App](https://app.ambientika.it): die Geräte im eigenen Grundriss, die Luft zwischen ihnen im Takt der Wärmerückgewinnung, dazu Verlauf, Meldungen und das NeuraCell-X-Cockpit für Radon und Taupunkt. Angemeldet wird mit demselben Ambientika-Konto.
+
+Noch keine Geräte? Die [Demo](https://app.ambientika.it/demo?lang=de) und der [Lüftungsplaner](https://app.ambientika.it/planer?lang=de) mit eigenem Grundriss laufen ohne Anmeldung.
+
 ## Datenschutz
 
 E-Mail-Adresse und Passwort bleiben auf der HCU (Ordner `/data` des Plugins, nur für das Plugin lesbar) und gehen nur an die Ambientika-Cloud, wie bei der Ambientika App.
@@ -68,6 +76,8 @@ Requirements: HCU1 with firmware 1.4.7 or later, units set up in the Ambientika 
 Status: 1.1.0 is the first public version. It is tested against a stand-in of the HCU built after eQ-3's Connect API documentation; please report experience with real installations as an issue or to info@ambientika.eu.
 
 Installation: download the `.tar.gz` from Releases, open HCUweb (`https://hcu1-XXXX.local`), activate the developer mode, install the plugin from the file on the Plugins page, open it and enter the e-mail address and password of the Ambientika app. The devices appear in the inbox of the Homematic IP app.
+
+Floor plan with airflow: the free [Ambientika web app](https://app.ambientika.it) shows the units on your own floor plan with the air moving between them, history, alerts and the NeuraCell-X cockpit; it signs in with the same Ambientika account. [Demo](https://app.ambientika.it/demo?lang=en) and [ventilation planner](https://app.ambientika.it/planer?lang=en) work without sign-up.
 
 ## Development
 
