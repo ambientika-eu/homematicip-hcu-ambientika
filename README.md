@@ -1,3 +1,5 @@
+🌐 **DE** · [EN](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.md#english) · [IT](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.it.md) · [FR](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.fr.md) · [ES](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.es.md) · [NL](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.nl.md) · [PL](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.pl.md) · [PT](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.pt.md) · [SV](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.sv.md) · [DA](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.da.md) · [CS](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.cs.md) · [SL](https://github.com/ambientika-eu/homematicip-hcu-ambientika/blob/main/README.sl.md)
+
 # Ambientika für Homematic IP (HCU1)
 
 Plugin für die Homematic IP Home Control Unit (HmIP-HCU1). Es bringt die Lüftungsgeräte **Ambientika SMART** und **OFFICE** direkt in die Homematic IP App, ohne zusätzlichen Rechner und ohne Home Assistant.
@@ -51,6 +53,12 @@ Slave-Geräte laufen mit dem Master ihrer Zone und werden mit ihm eingestellt; s
 
 Wird das Passwort der Ambientika App später geändert, zeigt die Homematic IP App eine Meldung; dann in HCUweb das neue Passwort eingeben.
 
+## Mit oder ohne Cloud
+
+Die Geräte werden über die Ambientika Cloud gelesen und gesteuert, mit demselben Konto wie in der Ambientika App. Sie brauchen ihre WLAN-Verbindung, und eine Internetverbindung ist nötig. Einen Betrieb ohne Cloud gibt es hier nicht.
+
+Für Power-User, die unabhängig von unseren Servern sein wollen, gibt es die [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): In ihrem lokalen Modus sprechen die Geräte direkt mit Ihrem Heimserver, komplett ohne Cloud. Ohne Cloud funktioniert sie mit Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), ioBroker, Node-RED und Loxone.
+
 ## Grundriss mit Luftströmung
 
 [![Ambientika Web-App: die Luftströmung im eigenen Grundriss](https://app.ambientika.it/static/mk/webapp-hero-de-v195.jpg)](https://app.ambientika.it/demo?lang=de)
@@ -78,6 +86,8 @@ Status: 1.1.0 is the first public version. It is tested against a stand-in of th
 Installation: download the `.tar.gz` from Releases, open HCUweb (`https://hcu1-XXXX.local`), activate the developer mode, install the plugin from the file on the Plugins page, open it and enter the e-mail address and password of the Ambientika app. The devices appear in the inbox of the Homematic IP app.
 
 Floor plan with airflow: the free [Ambientika web app](https://app.ambientika.it) shows the units on your own floor plan with the air moving between them, history, alerts and the NeuraCell-X cockpit; it signs in with the same Ambientika account. [Demo](https://app.ambientika.it/demo?lang=en) and [ventilation planner](https://app.ambientika.it/planer?lang=en) work without sign-up.
+
+With or without the cloud: the units are read and controlled through the Ambientika cloud, with the same account as the Ambientika app. They need their Wi-Fi connection, and an internet connection is required. A mode without the cloud does not exist here. For power users who want to be independent of our servers there is the [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): in its local mode the units talk directly to your home server, entirely without the cloud. Without the cloud it works with Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), ioBroker, Node-RED and Loxone.
 
 ## Development
 
