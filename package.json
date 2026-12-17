@@ -1,6 +1,6 @@
 {
   "name": "homematicip-hcu-ambientika",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Ambientika ventilation units (SMART, OFFICE) in Homematic IP: plugin for the Home Control Unit HCU1",
   "main": "index.js",
   "private": true,

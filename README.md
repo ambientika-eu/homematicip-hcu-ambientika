@@ -55,9 +55,9 @@ Wird das Passwort der Ambientika App später geändert, zeigt die Homematic IP A
 
 ## Mit oder ohne Cloud
 
-Die Geräte werden über die Ambientika Cloud gelesen und gesteuert, mit demselben Konto wie in der Ambientika App. Sie brauchen ihre WLAN-Verbindung, und eine Internetverbindung ist nötig. Einen Betrieb ohne Cloud gibt es hier nicht.
+Die Geräte werden über die Ambientika Cloud gelesen und gesteuert, mit demselben Konto wie in der Ambientika App. Sie brauchen ihre WLAN-Verbindung, und eine Internetverbindung ist nötig. Seit Version 1.2.0 funktioniert das Plugin auch ohne Cloud: Tragen Sie in HCUweb (Plugins > Ambientika) in der Gruppe „Ohne Cloud“ die Adresse Ihres MQTT-Brokers ein, zum Beispiel `192.168.1.10`. Das Plugin liest und steuert die Geräte dann über diesen Broker; E-Mail-Adresse und Passwort werden nicht gebraucht.
 
-Für Power-User, die unabhängig von unseren Servern sein wollen, gibt es die [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): In ihrem lokalen Modus sprechen die Geräte direkt mit Ihrem Heimserver, komplett ohne Cloud. Ohne Cloud funktioniert sie mit Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), ioBroker, Node-RED und Loxone.
+Für Power-User, die unabhängig von unseren Servern sein wollen, gibt es die [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): In ihrem lokalen Modus sprechen die Geräte direkt mit Ihrem Heimserver, komplett ohne Cloud. Stellen Sie dafür in der Local App `HA_DISCOVERY_PROFILE=addon` ein. Ohne Cloud funktioniert sie mit Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB und KNX.
 
 ## Grundriss mit Luftströmung
 
@@ -87,7 +87,7 @@ Installation: download the `.tar.gz` from Releases, open HCUweb (`https://hcu1-X
 
 Floor plan with airflow: the free [Ambientika web app](https://app.ambientika.it) shows the units on your own floor plan with the air moving between them, history, alerts and the NeuraCell-X cockpit; it signs in with the same Ambientika account. [Demo](https://app.ambientika.it/demo?lang=en) and [ventilation planner](https://app.ambientika.it/planer?lang=en) work without sign-up.
 
-With or without the cloud: the units are read and controlled through the Ambientika cloud, with the same account as the Ambientika app. They need their Wi-Fi connection, and an internet connection is required. A mode without the cloud does not exist here. For power users who want to be independent of our servers there is the [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): in its local mode the units talk directly to your home server, entirely without the cloud. Without the cloud it works with Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), ioBroker, Node-RED and Loxone.
+With or without the cloud: the units are read and controlled through the Ambientika cloud, with the same account as the Ambientika app. They need their Wi-Fi connection, and an internet connection is required. Since version 1.2.0 the plugin also works without the cloud: in HCUweb (Plugins > Ambientika), enter the address of your MQTT broker in the group "Without the cloud", for example `192.168.1.10`. The plugin then reads and controls the units through that broker; e-mail address and password are not needed. For power users who want to be independent of our servers there is the [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): in its local mode the units talk directly to your home server, entirely without the cloud. Set `HA_DISCOVERY_PROFILE=addon` in the Local App for this. Without the cloud it works with Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB and KNX.
 
 ## Development
 

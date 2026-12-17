@@ -14,7 +14,7 @@ const path = require('path');
  * modes: ids of the operating modes with a switch (src/devices.js); null = the default choice.
  * fan: switches for the fan steps. filterMessage: note in the app when the filters need cleaning.
  */
-const DEFAULT_CONFIG = { email: '', password: '', language: 'de', modes: null, fan: true, filterMessage: true };
+const DEFAULT_CONFIG = { email: '', password: '', language: 'de', modes: null, fan: true, filterMessage: true, broker: '', mqttUser: '', mqttPassword: '' };
 
 class Store {
   /**
@@ -60,6 +60,8 @@ class Store {
       if (Array.isArray(raw.modes)) cfg.modes = raw.modes.filter((x) => typeof x === 'string');
       if (typeof raw.fan === 'boolean') cfg.fan = raw.fan;
       if (typeof raw.filterMessage === 'boolean') cfg.filterMessage = raw.filterMessage;
+      // Since 1.2.0: the units from an MQTT broker instead of the cloud.
+      for (const key of ['broker', 'mqttUser', 'mqttPassword']) if (typeof raw[key] === 'string') cfg[key] = raw[key];
     }
     return cfg;
   }
@@ -72,6 +74,9 @@ class Store {
       modes: cfg.modes,
       fan: cfg.fan,
       filterMessage: cfg.filterMessage,
+      broker: cfg.broker || '',
+      mqttUser: cfg.mqttUser || '',
+      mqttPassword: cfg.mqttPassword || '',
     });
   }
 

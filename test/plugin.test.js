@@ -14,6 +14,7 @@ const { spawnSync } = require('child_process');
 const { sleep, until, tmpDir, TIMING, PLUGIN_TIMING } = require('./setup');
 const { startFakeCloud } = require('./fake-cloud');
 const { FakeHcu } = require('./fake-hcu');
+const { FakeBroker } = require('./fake-broker');
 const { AmbientikaHcuPlugin, LOGIN_MESSAGE_ID, FILTER_MESSAGE_PREFIX } = require('../src/plugin');
 
 const PLUGIN_ID = 'eu.ambientika.hcu';
@@ -71,7 +72,11 @@ test('not set up: CONFIG_REQUIRED, discovery refused, login form in three langua
     const tpl = await hcu.request('CONFIG_TEMPLATE_REQUEST', { languageCode: lang }, 'CONFIG_TEMPLATE_RESPONSE');
     assert.equal(tpl.body.properties.email.friendlyName, word);
     assert.equal(tpl.body.properties.password.dataType, 'PASSWORD');
-    assert.equal(tpl.body.properties.password.required, true);
+    // not marked as required: with an MQTT broker (group "without the cloud") e-mail address and password stay empty
+    assert.equal(tpl.body.properties.password.required, false);
+    assert.equal(tpl.body.properties.email.required, false);
+    assert.equal(tpl.body.properties.broker.groupId, 'local');
+    assert.equal(tpl.body.properties.mqttPassword.dataType, 'PASSWORD');
     assert.equal(tpl.body.properties.language.currentValue, 'Deutsch');
     assert.match(tpl.body.properties.status.currentValue, lang === 'de' ? /Noch nicht eingerichtet/ : lang === 'it' ? /Non ancora/ : /Not set up/);
   }
@@ -99,7 +104,7 @@ test('login in HCUweb: wrong password FAILED and not saved, right password APPLI
   assert.equal(applied.body.status, 'APPLIED');
   assert.match(applied.body.message, /5 Ambientika-Geräte gefunden/);
   const saved = JSON.parse(fs.readFileSync(path.join(dir, 'config.json'), 'utf8'));
-  assert.deepEqual(saved, { email: cloud.USER, password: cloud.PASSWORD, language: 'en', modes: null, fan: true, filterMessage: true });
+  assert.deepEqual(saved, { email: cloud.USER, password: cloud.PASSWORD, language: 'en', modes: null, fan: true, filterMessage: true, broker: '', mqttUser: '', mqttPassword: '' });
   assert.equal(fs.statSync(path.join(dir, 'config.json')).mode & 0o777, 0o600);
 
   await hcu.waitFor((m) => m.type === 'PLUGIN_STATE_RESPONSE' && m.body.pluginReadinessStatus === 'READY', 5000, 'READY', m2);
@@ -119,6 +124,64 @@ test('login in HCUweb: wrong password FAILED and not saved, right password APPLI
   const keep = await hcu.request('CONFIG_UPDATE_REQUEST', { properties: { email: cloud.USER, password: '', language: 'Italiano' } }, 'CONFIG_UPDATE_RESPONSE');
   assert.equal(keep.body.status, 'APPLIED');
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'config.json'), 'utf8')).password, cloud.PASSWORD);
+});
+
+test('without the cloud: the units of an MQTT broker - set up in HCUweb, devices, a command, back to the cloud', async (t) => {
+  const broker = new FakeBroker();
+  await broker.listen();
+  t.after(() => broker.close());
+  const unit = (more = {}) => ({ operating_mode: 'Smart', fan_speed: 'Medium', humidity_level: 'Normal', light_sensor_level: 'Low', temperature: 21, humidity: 55,
+    air_quality: 'Good', humidity_alarm: false, filters_status: 'Good', night_alarm: false, device_role: 'Master', last_operating_mode: 'Night', zone_index: 0, ...more });
+  broker.publish('ambientika/bridge/availability', 'online');
+  broker.publish(`homeassistant/button/${FLUR}_reset_filter/config`, { device: { identifiers: [FLUR], name: 'Flur' } });
+  broker.publish(`homeassistant/button/${WOHN}_reset_filter/config`, { device: { identifiers: [WOHN], name: 'Wohnen' } });
+  broker.publish(`ambientika/${FLUR}/state`, unit());
+  broker.publish(`ambientika/${FLUR}/availability`, 'online');
+  broker.publish(`ambientika/${WOHN}/state`, unit({ device_role: 'SlaveOppositeMaster', temperature: 19 }));
+  broker.publish(`ambientika/${WOHN}/availability`, 'online');
+
+  const { hcu, cloud, dir, logs } = await harness(t, { configured: false });
+  await hcu.waitFor((m) => m.type === 'PLUGIN_STATE_RESPONSE');
+
+  const bad = await hcu.request('CONFIG_UPDATE_REQUEST', { languageCode: 'de', properties: { broker: 'http://192.168.1.10' } }, 'CONFIG_UPDATE_RESPONSE');
+  assert.equal(bad.body.status, 'FAILED');
+  assert.match(bad.body.message, /Adresse des MQTT-Brokers ist nicht lesbar/);
+  assert.equal(fs.existsSync(path.join(dir, 'config.json')), false);
+
+  const mark = hcu.mark();
+  hcu.send('CONFIG_UPDATE_REQUEST', { languageCode: 'de', properties: { email: '', password: '', broker: ` 127.0.0.1:${broker.port} `, language: 'English' } });
+  const applied = await hcu.waitFor((m) => m.type === 'CONFIG_UPDATE_RESPONSE' && m.body.status !== 'PENDING', 5000, 'APPLIED', mark);
+  assert.equal(applied.body.status, 'APPLIED');
+  assert.match(applied.body.message, /Mit dem MQTT-Broker verbunden\. 2 Ambientika-Geräte gefunden/);
+  assert.match(hcu.since(mark, 'CONFIG_UPDATE_RESPONSE')[0].body.message, /Verbindung zum MQTT-Broker wird geprüft/);
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, 'config.json'), 'utf8'));
+  assert.deepEqual({ email: saved.email, broker: saved.broker, mqttUser: saved.mqttUser }, { email: '', broker: `127.0.0.1:${broker.port}`, mqttUser: '' });
+
+  await hcu.waitFor((m) => m.type === 'PLUGIN_STATE_RESPONSE' && m.body.pluginReadinessStatus === 'READY', 5000, 'READY', mark);
+  const disc = await hcu.waitFor((m) => m.type === 'DISCOVER_RESPONSE' && m.body.success, 6000, 'discovery', mark);
+  const names = disc.body.devices.map((x) => x.friendlyName).sort();
+  assert.ok(names.includes('Flur ventilation') && names.includes('Flur room climate') && names.includes('Wohnen room climate'), names.join(', '));
+  assert.equal(disc.body.devices.length, PER_MASTER + 1);
+  const tpl = await hcu.request('CONFIG_TEMPLATE_REQUEST', { languageCode: 'de' }, 'CONFIG_TEMPLATE_RESPONSE');
+  assert.match(tpl.body.properties.status.currentValue, /Mit dem MQTT-Broker verbunden \(ohne Ambientika-Cloud\), 2 Ambientika-Geräte/);
+  assert.equal(tpl.body.properties.broker.currentValue, `127.0.0.1:${broker.port}`);
+
+  await hcu.includeAll();
+  const res = await switchTo(hcu, `${FLUR}::mode-night`, true);
+  assert.equal(res.body.success, true, JSON.stringify(res.body));
+  await until(() => broker.received.some((m) => m.topic === `ambientika/${FLUR}/set/operating_mode` && m.payload === 'Night'), 3000, 'the command on the broker');
+  broker.publish(`ambientika/${FLUR}/state`, unit({ operating_mode: 'Night' }));
+  await hcu.waitFor((m) => m.type === 'STATUS_EVENT' && m.body.deviceId === `${FLUR}::mode-night` && m.body.features.some((f) => f.type === 'switchState' && f.on === true), 5000, 'Night shown');
+  // nothing went to the cloud
+  assert.deepEqual(cloud.log, []);
+  assert.ok(logs.some((l) => /Connected to the MQTT broker, 2 units/.test(l)), logs.join('\n'));
+
+  // back to the cloud: broker emptied, login of the app entered
+  const m2 = hcu.mark();
+  hcu.send('CONFIG_UPDATE_REQUEST', { languageCode: 'de', properties: { email: cloud.USER, password: cloud.PASSWORD, broker: '' } });
+  const back = await hcu.waitFor((m) => m.type === 'CONFIG_UPDATE_RESPONSE' && m.body.status !== 'PENDING', 5000, 'APPLIED', m2);
+  assert.match(back.body.message, /Angemeldet\. 5 Ambientika-Geräte gefunden/);
+  assert.ok(cloud.log.length > 0);
 });
 
 test('discovery: switches and a climate sensor per Master, climate sensor per Slave, with values', async (t) => {

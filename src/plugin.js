@@ -31,6 +31,7 @@ const crypto = require('crypto');
 const WebSocket = require('ws');
 const { Account } = require('../lib/account');
 const { AmbientikaCloud, CloudError } = require('../lib/cloud');
+const { AmbientikaMqtt, parseBroker } = require('../lib/mqtt');
 const { Store } = require('./store');
 const { textsFor, allLanguages, LANGUAGES } = require('./texts');
 const devices = require('./devices');
@@ -51,7 +52,8 @@ const PLUGIN_TIMING = {
   /** a discovery waits that long for the list of units after a start */
   discoverWaitS: 8,
   /** time limit for the login check in HCUweb */
-  loginCheckS: 15,
+  loginCheckS: 15,  /** milliseconds the messages kept by an MQTT broker get to arrive after connecting */
+  mqttSettleMs: 1500,
 };
 
 function messageOf(e) {
@@ -160,7 +162,18 @@ class AmbientikaHcuPlugin {
   }
 
   get configured() {
-    return this.config.email.trim() !== '' && this.config.password !== '';
+    return this.viaMqtt || (this.config.email.trim() !== '' && this.config.password !== '');
+  }
+
+  /** The units come from an MQTT broker (Ambientika Local App or MQTT Bridge), not from the cloud. */
+  get viaMqtt() {
+    return typeof this.config.broker === 'string' && this.config.broker.trim() !== '';
+  }
+
+  /** The broker as lib/mqtt.js takes it; null while the cloud is used. */
+  mqttOptions(config = this.config) {
+    if (typeof config.broker !== 'string' || config.broker.trim() === '') return null;
+    return { broker: config.broker.trim(), username: config.mqttUser || '', password: config.mqttPassword || '', settleMs: PLUGIN_TIMING.mqttSettleMs };
   }
 
   /** The switches offered at a discovery, as chosen in HCUweb. */
@@ -183,6 +196,7 @@ class AmbientikaHcuPlugin {
       username: this.config.email.trim(),
       password: this.config.password,
       host: this.ambientikaHost,
+      mqtt: this.mqttOptions(),
       log: (...a) => this.log(...a),
       error: (...a) => this.log(...a.map((x) => (x instanceof Error ? x.message : x))),
     });
@@ -254,7 +268,8 @@ class AmbientikaHcuPlugin {
 
   onRejected(account) {
     if (account !== this.account) return;
-    if (!this.loginMessageShown && this.isOpen()) {
+    // The message is about the password of the Ambientika app; a broker that refuses its login shows in the status.
+    if (!this.viaMqtt && !this.loginMessageShown && this.isOpen()) {
       this.send('CREATE_USER_MESSAGE_REQUEST', {
         userMessageId: LOGIN_MESSAGE_ID,
         title: allLanguages('loginTitle'),
@@ -333,6 +348,13 @@ class AmbientikaHcuPlugin {
   statusText(t) {
     if (!this.configured) return t.stateNoConfig;
     const a = this.account;
+    if (this.viaMqtt) {
+      if (!a) return t.stateConnectingMqtt;
+      if (a.signedIn) return t.stateSignedInMqtt(a.list.length);
+      if (a.rejected) return t.stateRejectedMqtt;
+      if (a.lastError) return t.stateOfflineMqtt;
+      return t.stateConnectingMqtt;
+    }
     if (!a) return t.stateConnecting;
     if (a.signedIn) return t.stateSignedIn(a.list.length);
     if (a.rejected) return t.stateRejected;
@@ -573,6 +595,7 @@ class AmbientikaHcuPlugin {
       groups: {
         account: { friendlyName: t.groupAccount, description: t.groupAccountInfo, order: 1 },
         switches: { friendlyName: t.groupSwitches, description: t.groupSwitchesInfo, order: 2 },
+        local: { friendlyName: t.groupLocal, description: t.groupLocalInfo, order: 3 },
       },
       properties: {
         email: {
@@ -580,8 +603,8 @@ class AmbientikaHcuPlugin {
           friendlyName: t.email,
           description: t.emailInfo,
           currentValue: this.config.email,
-          required: true,
-          pattern: EMAIL_PATTERN,
+          // not required and without a pattern: with an MQTT broker (below) the field stays empty; checked on saving
+          required: false,
           maximumLength: 254,
           groupId: 'account',
           order: 1,
@@ -590,7 +613,7 @@ class AmbientikaHcuPlugin {
           dataType: 'PASSWORD',
           friendlyName: t.password,
           description: t.passwordInfo,
-          required: !this.config.password,
+          required: false,
           maximumLength: 128,
           groupId: 'account',
           order: 2,
@@ -614,6 +637,35 @@ class AmbientikaHcuPlugin {
         },
         ...switches,
         filterMessage: bool(t.filterOption, t.filterOptionInfo, this.config.filterMessage, true, 40),
+        broker: {
+          dataType: 'STRING',
+          friendlyName: t.broker,
+          description: t.brokerInfo,
+          currentValue: this.config.broker || '',
+          required: false,
+          maximumLength: 254,
+          groupId: 'local',
+          order: 60,
+        },
+        mqttUser: {
+          dataType: 'STRING',
+          friendlyName: t.mqttUser,
+          description: t.mqttUserInfo,
+          currentValue: this.config.mqttUser || '',
+          required: false,
+          maximumLength: 128,
+          groupId: 'local',
+          order: 61,
+        },
+        mqttPassword: {
+          dataType: 'PASSWORD',
+          friendlyName: t.mqttPassword,
+          description: t.passwordInfo,
+          required: false,
+          maximumLength: 128,
+          groupId: 'local',
+          order: 62,
+        },
         help: {
           dataType: 'WEBLINK',
           friendlyName: t.help,
@@ -640,6 +692,10 @@ class AmbientikaHcuPlugin {
     const next = { ...this.config };
     if (typeof props.email === 'string') next.email = props.email.trim();
     if (typeof props.password === 'string' && props.password !== '') next.password = props.password;
+    if (typeof props.broker === 'string') next.broker = props.broker.trim();
+    if (typeof props.mqttUser === 'string') next.mqttUser = props.mqttUser.trim();
+    if (typeof props.mqttPassword === 'string' && props.mqttPassword !== '') next.mqttPassword = props.mqttPassword;
+    if (next.mqttUser === '') next.mqttPassword = '';
     if (typeof props.language === 'string') {
       const code = Object.keys(LANGUAGES).find((k) => LANGUAGES[k] === props.language || k === props.language);
       if (code) next.language = code;
@@ -659,21 +715,31 @@ class AmbientikaHcuPlugin {
     if (asBool(props.filterMessage) !== undefined) next.filterMessage = asBool(props.filterMessage);
     const reply = (status, message) => this.send('CONFIG_UPDATE_RESPONSE', message ? { status, message } : { status }, id);
 
-    if (next.email === '' || next.password === '') return reply('FAILED', t.missing);
-    if (!new RegExp(EMAIL_PATTERN).test(next.email)) return reply('FAILED', t.badEmail);
+    const mqtt = this.mqttOptions(next);
+    if (mqtt) {
+      if (!parseBroker(mqtt.broker)) return reply('FAILED', t.badBroker);
+    } else {
+      if (next.email === '' || next.password === '') return reply('FAILED', t.missing);
+      if (!new RegExp(EMAIL_PATTERN).test(next.email)) return reply('FAILED', t.badEmail);
+    }
 
-    const loginChanged = next.email !== this.config.email || next.password !== this.config.password;
+    const loginChanged = mqtt
+      ? next.broker !== this.config.broker || next.mqttUser !== this.config.mqttUser || next.mqttPassword !== this.config.mqttPassword
+      : next.email !== this.config.email || next.password !== this.config.password || this.viaMqtt;
     if (!loginChanged && this.account && this.account.signedIn) {
       // The login is the same: only the choices changed, or the form was saved unchanged.
       this.config = next;
       this.store.saveConfig(next);
-      reply('APPLIED', t.applied(this.account.list.length));
+      reply('APPLIED', (mqtt ? t.appliedMqtt : t.applied)(this.account.list.length));
       this.optionsChanged(before, true);
       return;
     }
 
-    reply('PENDING', t.checking);
-    const cloud = new AmbientikaCloud({ username: next.email, password: next.password, host: this.ambientikaHost, timeoutS: PLUGIN_TIMING.loginCheckS });
+    reply('PENDING', mqtt ? t.checkingMqtt : t.checking);
+    const cloud = mqtt
+      ? new AmbientikaMqtt({ ...mqtt, timeoutS: PLUGIN_TIMING.loginCheckS })
+      : new AmbientikaCloud({ username: next.email, password: next.password, host: this.ambientikaHost, timeoutS: PLUGIN_TIMING.loginCheckS });
+    const who = mqtt ? `the MQTT broker ${cloud.host}` : next.email;
     let count = null;
     let offline = false;
     try {
@@ -681,18 +747,19 @@ class AmbientikaHcuPlugin {
       count = (await cloud.units()).length;
     } catch (e) {
       if (e instanceof CloudError && e.kind === 'auth') {
-        this.log(`Login for ${next.email} refused by the Ambientika cloud - not saved`);
-        return reply('FAILED', t.rejected);
+        this.log(mqtt ? `${who} did not accept user name and password - not saved` : `Login for ${next.email} refused by the Ambientika cloud - not saved`);
+        return reply('FAILED', mqtt ? t.stateRejectedMqtt : t.rejected);
       }
       offline = true;
-      this.log(`Login for ${next.email} could not be checked (${messageOf(e)}) - saved, the plugin keeps trying`);
+      this.log(`Login for ${who} could not be checked (${messageOf(e)}) - saved, the plugin keeps trying`);
     } finally {
       cloud.close();
     }
     this.config = next;
     this.store.saveConfig(next);
-    this.log(`Ambientika login saved for ${next.email}`);
-    reply('APPLIED', offline ? t.appliedOffline : t.applied(count));
+    this.log(mqtt ? `Saved: the units are read from ${who}, without the Ambientika cloud login` : `Ambientika login saved for ${next.email}`);
+    if (mqtt) reply('APPLIED', offline ? t.appliedOfflineMqtt : t.appliedMqtt(count));
+    else reply('APPLIED', offline ? t.appliedOffline : t.applied(count));
     if (this.loginMessageShown) {
       this.send('DELETE_USER_MESSAGE_REQUEST', { userMessageId: LOGIN_MESSAGE_ID });
       this.loginMessageShown = false;
@@ -726,7 +793,7 @@ class AmbientikaHcuPlugin {
       const rejected = a && a.rejected;
       this.send('DISCOVER_RESPONSE', {
         success: false,
-        error: { code: rejected ? 'LOGIN_REFUSED' : 'CLOUD_UNAVAILABLE', message: rejected ? textsFor('en').stateRejected : textsFor('en').stateOffline },
+        error: { code: rejected ? 'LOGIN_REFUSED' : 'CLOUD_UNAVAILABLE', message: textsFor('en')[`${rejected ? 'stateRejected' : 'stateOffline'}${this.viaMqtt ? 'Mqtt' : ''}`] },
       }, id);
       return;
     }
@@ -801,7 +868,7 @@ class AmbientikaHcuPlugin {
     const onTime = ot && typeof ot.onTime === 'number' && Number.isFinite(ot.onTime) && ot.onTime > 0 ? ot.onTime : null;
 
     const a = this.account;
-    if (!a || !a.signedIn) return fail(a && a.rejected ? 'LOGIN_REFUSED' : 'CLOUD_UNAVAILABLE', 'The Ambientika cloud is not available');
+    if (!a || !a.signedIn) return fail(a && a.rejected ? 'LOGIN_REFUSED' : 'CLOUD_UNAVAILABLE', this.viaMqtt ? 'The MQTT broker is not available' : 'The Ambientika cloud is not available');
     if (this.removed.has(serial) || !this.units.has(serial)) return fail('UNKNOWN_DEVICE', 'The unit is not in the Ambientika account');
     const view = this.views.get(serial) || null;
     const role = (view && view.role) || this.units.get(serial).role;

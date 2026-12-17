@@ -34,9 +34,9 @@ Homematic IP har ingen enhetstyp för fläktar. Därför är allt som kan ställ
 
 ## Med eller utan moln
 
-Aggregaten läses och styrs via Ambientikas moln, med samma konto som Ambientika-appen. De behöver sin Wi-Fi-anslutning, och en internetanslutning krävs. Det finns ingen drift utan moln här.
+Aggregaten läses och styrs via Ambientikas moln, med samma konto som Ambientika-appen. De behöver sin Wi-Fi-anslutning, och en internetanslutning krävs. Från version 1.2.0 fungerar pluginet även utan moln: i HCUweb (Plugins > Ambientika) anger du adressen till din MQTT-broker i gruppen ”Without the cloud”, till exempel `192.168.1.10`. Pluginet läser och styr då aggregaten via den brokern; e-postadress och lösenord behövs inte.
 
-För avancerade användare som vill vara oberoende av våra servrar finns [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): i lokalt läge kommunicerar aggregaten direkt med din hemserver, helt utan moln. Utan moln fungerar den med Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), ioBroker, Node-RED och Loxone.
+För avancerade användare som vill vara oberoende av våra servrar finns [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): i lokalt läge kommunicerar aggregaten direkt med din hemserver, helt utan moln. Ställ in `HA_DISCOVERY_PROFILE=addon` i Local App för detta. Utan moln fungerar den med Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB och KNX.
 
 ## Mer
 

@@ -28,6 +28,7 @@ Object.assign(PLUGIN_TIMING, {
   pongS: 0.3,
   discoverWaitS: 3,
   loginCheckS: 1,
+  mqttSettleMs: 120,
 });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

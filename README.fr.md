@@ -34,9 +34,9 @@ Homematic IP n'a pas de type d'appareil pour les ventilateurs. Tout ce qui se r�
 
 ## Avec ou sans cloud
 
-Les unités sont lues et commandées via le cloud Ambientika, avec le même compte que l'application Ambientika. Elles ont besoin de leur connexion Wi-Fi et une connexion Internet est nécessaire. Il n'existe pas de fonctionnement sans cloud.
+Les unités sont lues et commandées via le cloud Ambientika, avec le même compte que l'application Ambientika. Elles ont besoin de leur connexion Wi-Fi et une connexion Internet est nécessaire. Depuis la version 1.2.0, le plugin fonctionne aussi sans cloud : dans HCUweb (Plugins > Ambientika), saisissez dans le groupe « Without the cloud » l'adresse de votre broker MQTT, par exemple `192.168.1.10`. Le plugin lit et commande alors les unités via ce broker ; l'adresse e-mail et le mot de passe ne sont pas nécessaires.
 
-Pour les utilisateurs avancés qui veulent être indépendants de nos serveurs, il y a l'[Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app) : dans son mode local, les unités communiquent directement avec votre serveur domestique, entièrement sans cloud. Sans cloud, elle fonctionne avec Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), ioBroker, Node-RED et Loxone.
+Pour les utilisateurs avancés qui veulent être indépendants de nos serveurs, il y a l'[Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app) : dans son mode local, les unités communiquent directement avec votre serveur domestique, entièrement sans cloud. Pour cela, réglez `HA_DISCOVERY_PROFILE=addon` dans la Local App. Sans cloud, elle fonctionne avec Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB et KNX.
 
 ## En savoir plus
 

@@ -1,7 +1,7 @@
 {
   "pluginId": "eu.ambientika.hcu",
   "issuer": "Südwind GmbH",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "hcuMinVersion": "1.4.7",
   "scope": "CLOUD",
   "friendlyName": {
@@ -15,6 +15,6 @@
     "it": "Porta i dispositivi di ventilazione Ambientika SMART e OFFICE in Homematic IP: ventilazione on/off, modalità (notte, assente, estrazione ...) e velocità come interruttori per l'app e per le automazioni, più temperatura e umidità per stanza. Accesso con i dati dell'app Ambientika."
   },
   "settings": [],
-  "changelog": "1.1.0 - Betriebsarten und Lüfterstufen als eigene Schalter (Auswahl in HCUweb), Hinweis „Filter reinigen“ in der App mit Zurücksetzen der Filteranzeige.\n1.0.0 - Erste Version: Lüftung ein/aus (Master), Raumklima (Temperatur, Feuchte) je Gerät, Anmeldung in HCUweb, Meldung in der App bei abgelehnter Anmeldung.",
+  "changelog": "1.2.0 - Auch ohne Cloud: Geräte über einen MQTT-Broker (Ambientika Local App oder MQTT Bridge), Einrichtung in HCUweb unter „Ohne Cloud“.\n1.1.0 - Betriebsarten und Lüfterstufen als eigene Schalter (Auswahl in HCUweb), Hinweis „Filter reinigen“ in der App mit Zurücksetzen der Filteranzeige.\n1.0.0 - Erste Version: Lüftung ein/aus (Master), Raumklima (Temperatur, Feuchte) je Gerät, Anmeldung in HCUweb, Meldung in der App bei abgelehnter Anmeldung.",
   "logsEnabled": true
 }

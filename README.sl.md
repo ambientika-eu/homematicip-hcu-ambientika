@@ -34,9 +34,9 @@ Homematic IP nima vrste naprave za ventilatorje. Zato je vse, kar je mogoče nas
 
 ## Z oblakom ali brez njega
 
-Naprave se berejo in upravljajo prek oblaka Ambientika, z istim računom kot aplikacija Ambientika. Potrebujejo svojo povezavo Wi-Fi, potrebna je tudi internetna povezava. Delovanje brez oblaka tukaj ni mogoče.
+Naprave se berejo in upravljajo prek oblaka Ambientika, z istim računom kot aplikacija Ambientika. Potrebujejo svojo povezavo Wi-Fi, potrebna je tudi internetna povezava. Od različice 1.2.0 vtičnik deluje tudi brez oblaka: v HCUweb (Plugins > Ambientika) v skupini »Without the cloud« vnesite naslov svojega posrednika MQTT, na primer `192.168.1.10`. Vtičnik nato naprave bere in upravlja prek tega posrednika; e-poštni naslov in geslo nista potrebna.
 
-Za napredne uporabnike, ki želijo biti neodvisni od naših strežnikov, je na voljo [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): v lokalnem načinu naprave komunicirajo neposredno z vašim domačim strežnikom, povsem brez oblaka. Brez oblaka deluje s Home Assistantom, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), ioBrokerjem, Node-RED in Loxone.
+Za napredne uporabnike, ki želijo biti neodvisni od naših strežnikov, je na voljo [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): v lokalnem načinu naprave komunicirajo neposredno z vašim domačim strežnikom, povsem brez oblaka. V ta namen v Local App nastavite `HA_DISCOVERY_PROFILE=addon`. Brez oblaka deluje s Home Assistantom, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBrokerjem, Node-RED, Loxone, openHAB in KNX.
 
 ## Več
 

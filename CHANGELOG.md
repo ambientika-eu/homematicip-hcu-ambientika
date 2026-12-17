@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Without the cloud, for power users: the plugin can read and control the units through an MQTT broker instead of the Ambientika cloud - the broker of the [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app) in local mode (`HA_DISCOVERY_PROFILE=addon`) or of the Ambientika MQTT Bridge. Set up in HCUweb (Plugins > Ambientika), group "Without the cloud": address of the broker, optionally its user name and password. E-mail address and password of the Ambientika app are then not needed.
+- The connection to the broker is checked on saving; the status line shows whether the cloud or a broker is used. Emptying the address leads back to the cloud.
+- Written with the net and tls modules of Node.js only (MQTT 3.1.1), so the plugin stays free of further packages.
+- A configuration of version 1.1.0 is kept unchanged.
+
 ## 1.1.0
 
 - Operating modes and fan speeds as switches of their own, because the Connect API has no device type for a fan: per Master one switch for each operating mode chosen in HCUweb (default: Smart, Night, Away, Extraction 20 min; all eleven modes can be chosen) and one for each fan speed (1, 2, 3). The switches of a unit follow each other like radio buttons.
