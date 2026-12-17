@@ -36,7 +36,7 @@ Homematic IP nemá typ zařízení pro ventilátory. Proto je vše, co lze na je
 
 Jednotky se čtou a ovládají přes cloud Ambientika, se stejným účtem jako aplikace Ambientika. Potřebují své připojení k Wi-Fi a je nutné připojení k internetu. Od verze 1.2.0 funguje plugin i bez cloudu: v HCUweb (Plugins > Ambientika) zadejte ve skupině „Without the cloud“ adresu svého MQTT brokeru, například `192.168.1.10`. Plugin pak jednotky čte a ovládá přes tento broker; e-mailová adresa a heslo nejsou potřeba.
 
-Pro pokročilé uživatele, kteří chtějí být nezávislí na našich serverech, je tu [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): v lokálním režimu komunikují jednotky přímo s vaším domácím serverem, zcela bez cloudu. V Local App k tomu nastavte `HA_DISCOVERY_PROFILE=addon`. Bez cloudu funguje s Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB a KNX.
+Pro pokročilé uživatele, kteří chtějí být nezávislí na našich serverech, je tu [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): v lokálním režimu komunikují jednotky přímo s vaším domácím serverem, zcela bez cloudu. V Local App k tomu nastavte `HA_DISCOVERY_PROFILE=addon`. Bez cloudu funguje s Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Matter (Google Home, Amazon Alexa, SmartThings), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB a KNX.
 
 ## Další
 

@@ -36,7 +36,7 @@ Homematic IP nie ma typu urządzenia dla wentylatorów. Dlatego wszystko, co mo�
 
 Urządzenia są odczytywane i sterowane przez chmurę Ambientika, z tym samym kontem co aplikacja Ambientika. Potrzebują swojego połączenia Wi-Fi, a połączenie z internetem jest wymagane. Od wersji 1.2.0 wtyczka działa także bez chmury: w HCUweb (Plugins > Ambientika) wpisz w grupie „Without the cloud” adres swojego brokera MQTT, na przykład `192.168.1.10`. Wtyczka odczytuje urządzenia i steruje nimi przez ten broker; adres e-mail i hasło nie są potrzebne.
 
-Dla zaawansowanych użytkowników, którzy chcą być niezależni od naszych serwerów, jest [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): w trybie lokalnym urządzenia komunikują się bezpośrednio z Twoim serwerem domowym, całkowicie bez chmury. W tym celu ustaw w Local App `HA_DISCOVERY_PROFILE=addon`. Bez chmury działa z Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB i KNX.
+Dla zaawansowanych użytkowników, którzy chcą być niezależni od naszych serwerów, jest [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): w trybie lokalnym urządzenia komunikują się bezpośrednio z Twoim serwerem domowym, całkowicie bez chmury. W tym celu ustaw w Local App `HA_DISCOVERY_PROFILE=addon`. Bez chmury działa z Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Matter (Google Home, Amazon Alexa, SmartThings), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB i KNX.
 
 ## Więcej
 

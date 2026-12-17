@@ -36,7 +36,7 @@ Homematic IP kent geen apparaattype voor ventilatoren. Daarom is alles wat op de
 
 De units worden via de Ambientika-cloud uitgelezen en bestuurd, met hetzelfde account als de Ambientika-app. Ze hebben hun wifiverbinding nodig, en een internetverbinding is vereist. Sinds versie 1.2.0 werkt de plugin ook zonder cloud: vul in HCUweb (Plugins > Ambientika) in de groep “Without the cloud” het adres van uw MQTT-broker in, bijvoorbeeld `192.168.1.10`. De plugin leest en bedient de units dan via die broker; e-mailadres en wachtwoord zijn niet nodig.
 
-Voor gevorderde gebruikers die onafhankelijk van onze servers willen zijn, is er de [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): in de lokale modus communiceren de units rechtstreeks met uw thuisserver, volledig zonder cloud. Stel daarvoor in de Local App `HA_DISCOVERY_PROFILE=addon` in. Zonder cloud werkt ze met Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB en KNX.
+Voor gevorderde gebruikers die onafhankelijk van onze servers willen zijn, is er de [Ambientika Local App](https://github.com/ambientika-eu/ambientika-local-app): in de lokale modus communiceren de units rechtstreeks met uw thuisserver, volledig zonder cloud. Stel daarvoor in de Local App `HA_DISCOVERY_PROFILE=addon` in. Zonder cloud werkt ze met Home Assistant, Apple Home ([homebridge-ambientika](https://github.com/ambientika-eu/ambientika-mqtt-bridge/tree/main/homebridge-plugin)), Matter (Google Home, Amazon Alexa, SmartThings), Homey, Homematic IP, ioBroker, Node-RED, Loxone, openHAB en KNX.
 
 ## Meer
 
